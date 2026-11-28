@@ -15,7 +15,7 @@ export default function PasswordGate({ onUnlock }) {
     event.preventDefault();
     if (isUnlocking) return;
 
-    if (password.trim().toUpperCase() === SECRET_PASSWORD) {
+    if (password.trim().toLowerCase() === SECRET_PASSWORD.toLowerCase()) {
       setError('');
       setIsUnlocking(true);
       confetti({
@@ -111,7 +111,7 @@ export default function PasswordGate({ onUnlock }) {
       </motion.form>
 
       <p className="gate-hint">
-        Hint: Your name in caps + your favourite number ✨
+        Hint: Her name + birth year ✨
       </p>
     </motion.section>
   );

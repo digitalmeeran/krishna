@@ -517,7 +517,8 @@ input {
   aspect-ratio: 4 / 4.4;
 }
 
-.photo-card img {
+.photo-card img,
+.photo-card video {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -525,8 +526,47 @@ input {
   transition: transform 0.45s ease;
 }
 
-.photo-card:hover img {
+.photo-card:hover img,
+.photo-card:hover video {
   transform: scale(1.04);
+}
+
+.video-card.video-rotated-90 video {
+  transform: rotate(90deg) scale(1.48);
+}
+
+.video-card.video-rotated-90:hover video {
+  transform: rotate(90deg) scale(1.54);
+}
+
+.video-card.video-rotated-neg90 video {
+  transform: rotate(-90deg) scale(1.48);
+}
+
+.video-card.video-rotated-neg90:hover video {
+  transform: rotate(-90deg) scale(1.54);
+}
+
+.video-play-badge {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -56%);
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: rgba(255, 253, 249, 0.88);
+  color: #d94e84;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 10px 24px rgba(42, 22, 39, 0.28);
+  pointer-events: none;
+  transition: transform 0.25s ease, background 0.25s ease;
+}
+
+.video-card:hover .video-play-badge {
+  transform: translate(-50%, -56%) scale(1.08);
+  background: #ffffff;
 }
 
 .photo-caption-bar {
@@ -651,13 +691,60 @@ input {
   justify-content: center;
 }
 
-.lightbox-img-frame img {
+.lightbox-img-frame img,
+.lightbox-img-frame video {
   max-width: 100%;
   max-height: 74dvh;
   object-fit: contain;
   border-radius: 20px;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
   border: 3px solid rgba(255, 255, 255, 0.85);
+  background: #1c101a;
+}
+
+.lightbox-rotated-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.lightbox-rotated-stage {
+  position: relative;
+  width: min(640px, 88vw);
+  aspect-ratio: 16 / 9;
+  max-height: 64dvh;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 3px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  background: #1c101a;
+  cursor: pointer;
+}
+
+.lightbox-rotated-stage video {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 56.25%;
+  height: 177.78%;
+  max-width: none;
+  max-height: none;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  object-fit: cover;
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+
+.lightbox-rotated-stage.is-neg90 video {
+  transform: translate(-50%, -50%) rotate(-90deg);
+}
+
+.lightbox-video-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
 }
 
 .lightbox-controls {

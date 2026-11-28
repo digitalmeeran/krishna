@@ -1,39 +1,20 @@
 import { useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
-import { Music, Pause, Play, Upload, Volume2, VolumeX } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { Music, Pause, Play, Volume2, VolumeX } from 'lucide-react';
 import { MUSIC_TRACK } from '../data/birthdayData';
 
 export default function MusicPlayer() {
   const audioRef = useRef(null);
-  const fileInputRef = useRef(null);
-  const objectUrlRef = useRef(null);
 
-  const [audioSrc, setAudioSrc] = useState(MUSIC_TRACK.src);
-  const [customFileName, setCustomFileName] = useState('');
   const [isPlaying, setIsPlaying] = useState(false);
   const [volume, setVolume] = useState(0.7);
   const [isMuted, setIsMuted] = useState(false);
-  const [notice, setNotice] = useState('');
 
   useEffect(() => {
     if (audioRef.current) {
       audioRef.current.volume = isMuted ? 0 : volume;
     }
   }, [volume, isMuted]);
-
-  useEffect(() => {
-    return () => {
-      if (objectUrlRef.current) {
-        URL.revokeObjectURL(objectUrlRef.current);
-      }
-    };
-  }, []);
-
-  useEffect(() => {
-    if (!notice) return undefined;
-    const timer = setTimeout(() => setNotice(''), 5500);
-    return () => clearTimeout(timer);
-  }, [notice]);
 
   const togglePlay = async () => {
     const audio = audioRef.current;
@@ -48,12 +29,8 @@ export default function MusicPlayer() {
     try {
       await audio.play();
       setIsPlaying(true);
-      setNotice('');
     } catch {
       setIsPlaying(false);
-      setNotice(
-        'Audio file not found yet. Add public/audio/tere-liye.mp3 or click the upload button to pick "Tere Liye" from your device.'
-      );
     }
   };
 
@@ -69,59 +46,16 @@ export default function MusicPlayer() {
     }
   };
 
-  const handlePickAudio = (event) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
-
-    if (objectUrlRef.current) {
-      URL.revokeObjectURL(objectUrlRef.current);
-    }
-
-    const nextUrl = URL.createObjectURL(file);
-    objectUrlRef.current = nextUrl;
-    setAudioSrc(nextUrl);
-    setCustomFileName(file.name);
-    setIsPlaying(false);
-    setNotice(`Loaded "${file.name}". Press play whenever you're ready!`);
-
-    event.target.value = '';
-  };
-
   return (
     <div className="music-dock">
       <audio
         ref={audioRef}
-        src={audioSrc}
+        src={MUSIC_TRACK.src}
         loop
-        preload="none"
+        preload="metadata"
         onEnded={() => setIsPlaying(false)}
-        onError={() => {
-          if (isPlaying) setIsPlaying(false);
-        }}
+        onError={() => setIsPlaying(false)}
       />
-
-      <input
-        ref={fileInputRef}
-        type="file"
-        accept="audio/*"
-        hidden
-        aria-label="Choose audio file for Tere Liye"
-        onChange={handlePickAudio}
-      />
-
-      <AnimatePresence>
-        {notice && (
-          <motion.div
-            className="music-toast"
-            role="status"
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 8 }}
-          >
-            {notice}
-          </motion.div>
-        )}
-      </AnimatePresence>
 
       <motion.aside
         className="music-pill"
@@ -145,7 +79,7 @@ export default function MusicPlayer() {
             {MUSIC_TRACK.title}
           </span>
           <span className="music-sub">
-            {isPlaying ? 'Playing...' : customFileName ? 'Ready to play' : 'Tap play'}
+            {isPlaying ? 'Playing...' : 'Tap play'}
           </span>
         </div>
 
@@ -169,16 +103,6 @@ export default function MusicPlayer() {
             className="music-slider"
             aria-label="Music volume"
           />
-
-          <button
-            type="button"
-            className="music-icon-btn"
-            onClick={() => fileInputRef.current?.click()}
-            title="Choose Tere Liye audio file"
-            aria-label="Choose audio file"
-          >
-            <Upload size={14} />
-          </button>
         </div>
       </motion.aside>
     </div>

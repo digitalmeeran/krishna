@@ -1,85 +1,171 @@
-import krishna1 from '../assets/photos/krishna-1.jpg';
-import krishna2 from '../assets/photos/krishna-2.jpg';
-import krishna3 from '../assets/photos/krishna-3.jpg';
-import krishna4 from '../assets/photos/krishna-4.jpg';
-import krishna5 from '../assets/photos/krishna-5.jpg';
-import krishna6 from '../assets/photos/krishna-6.jpg';
-import krishna7 from '../assets/photos/krishna-7.jpg';
+import memory1 from '../assets/photos/memory-1.jpg';
+import memory2 from '../assets/photos/memory-2.jpg';
+import memory3 from '../assets/photos/memory-3.jpg';
+import memory4 from '../assets/photos/memory-4.jpg';
+import memory5 from '../assets/photos/memory-5.jpg';
+import memory6 from '../assets/photos/memory-6.jpg';
+import memory7 from '../assets/photos/memory-7.jpg';
+import memory8 from '../assets/photos/memory-8.jpg';
+import memory9 from '../assets/photos/memory-9.jpg';
+import memory10 from '../assets/photos/memory-10.jpg';
 
-export const SECRET_PASSWORD = 'KRISHNA27';
+import video1 from '../assets/videos/video-1.mp4';
+import video2 from '../assets/videos/video-2.mp4';
+import video3 from '../assets/videos/video-3.mp4';
+import video4 from '../assets/videos/video-4.mp4';
+
+export const SECRET_PASSWORD = 'krishna2007';
 
 export const MUSIC_TRACK = {
   title: 'Tere Liye',
   subtitle: 'Birthday Soundtrack',
-  // Place your audio file at public/audio/tere-liye.mp3
   src: './audio/tere-liye.mp3',
 };
 
 /**
- * 7 pre-loaded photos of Krishna + 5 ready empty slots (12 total slots, within 10-20).
- * Visitors can also add extra photos directly in the gallery UI.
+ * 10 permanent photo memories arranged for a gapless 4x5 collage on desktop
+ * and a clean 2-column collage on mobile.
  */
-export const INITIAL_MEMORIES = [
+export const GALLERY_MEMORIES = [
   {
-    id: 'krishna-4',
-    src: krishna4,
+    id: 'memory-2',
+    type: 'image',
+    src: memory2,
     caption: 'Always Special',
     layout: 'span-featured',
     objectPosition: '50% 20%',
-    alt: 'Krishna smiling gently while resting her chin on her hand in a white and blue floral outfit',
+    alt: 'Krishna smiling warmly in a black and colourful embroidered traditional chaniya choli',
   },
   {
-    id: 'krishna-3',
-    src: krishna3,
+    id: 'memory-1',
+    type: 'image',
+    src: memory1,
+    caption: 'Grace & Glow',
+    layout: 'span-tall',
+    objectPosition: '50% 15%',
+    alt: 'Krishna in a rose-pink embroidered jacket dress smiling softly',
+  },
+  {
+    id: 'memory-3',
+    type: 'image',
+    src: memory3,
+    caption: 'Joyful Twirl',
+    layout: 'span-tall',
+    objectPosition: '50% 14%',
+    alt: 'Krishna twirling joyfully in a black and white colourful Navratri outfit',
+  },
+  {
+    id: 'memory-6',
+    type: 'image',
+    src: memory6,
+    caption: 'Starry Evening',
+    layout: 'span-tall',
+    objectPosition: '50% 20%',
+    alt: 'Krishna in a navy blue and white embroidered lehenga under warm fairy lights',
+  },
+  {
+    id: 'memory-9',
+    type: 'image',
+    src: memory9,
     caption: 'Beautiful Memories',
+    layout: 'span-featured',
+    objectPosition: '50% 28%',
+    alt: 'Krishna smiling in a sky-blue and orange traditional lehenga',
+  },
+  {
+    id: 'memory-8',
+    type: 'image',
+    src: memory8,
+    caption: 'Pure Happiness',
     layout: 'span-tall',
-    objectPosition: '50% 18%',
-    alt: 'Krishna standing in front of fairy lights wearing a pastel yellow jacket with a bright smile',
+    objectPosition: '50% 0%',
+    alt: 'Krishna waving happily with a bright smile in traditional attire',
   },
   {
-    id: 'krishna-2',
-    src: krishna2,
-    caption: 'Golden Hour Glow',
+    id: 'memory-4',
+    type: 'image',
+    src: memory4,
+    caption: 'Festive Lights',
     layout: 'span-square',
-    objectPosition: '50% 42%',
-    alt: 'Warm golden close-up portrait of Krishna resting her head on her arms',
+    objectPosition: '50% 30%',
+    alt: 'Krishna outdoors beneath evening string lights in sky-blue and orange ethnic wear',
   },
   {
-    id: 'krishna-6',
-    src: krishna6,
-    caption: 'Pure Sunshine',
-    layout: 'span-square',
-    objectPosition: '50% 25%',
-    alt: 'Sunlit outdoor portrait of Krishna smiling beside garden leaves',
-  },
-  {
-    id: 'krishna-7',
-    src: krishna7,
+    id: 'memory-5',
+    type: 'image',
+    src: memory5,
     caption: 'Unforgettable Moments',
-    layout: 'span-tall',
-    objectPosition: '50% 72%',
-    alt: 'Krishna in a brown maxi dress standing in front of a lush green hedge wall',
-  },
-  {
-    id: 'krishna-5',
-    src: krishna5,
-    caption: 'Festive Grace',
-    layout: 'span-tall',
-    objectPosition: '50% 16%',
-    alt: 'Krishna dressed in a colourful traditional embroidered vest and white skirt',
-  },
-  {
-    id: 'krishna-1',
-    src: krishna1,
-    caption: 'Sweetest Smile',
     layout: 'span-square',
-    objectPosition: '50% 24%',
-    alt: 'Classic black and white portrait of Krishna smiling softly',
+    objectPosition: '50% 38%',
+    alt: 'Krishna standing beneath festive decorations in a pastel blue embroidered outfit',
+  },
+  {
+    id: 'memory-7',
+    type: 'image',
+    src: memory7,
+    caption: 'Golden Smile',
+    layout: 'span-square',
+    objectPosition: '50% 18%',
+    alt: 'Krishna smiling under night fairy lights in a blue and orange lehenga',
+  },
+  {
+    id: 'memory-10',
+    type: 'image',
+    src: memory10,
+    caption: 'Sweetest Vibe',
+    layout: 'span-square',
+    objectPosition: '50% 20%',
+    alt: 'Close-up portrait of Krishna smiling warmly over her shoulder',
   },
 ];
 
-export const EMPTY_SLOT_COUNT = 5;
-export const MAX_TOTAL_SLOTS = 20;
+/**
+ * 4 video memories displayed cleanly in a 4-column row on desktop (2x2 on mobile).
+ */
+export const GALLERY_VIDEOS = [
+  {
+    id: 'video-1',
+    type: 'video',
+    src: video1,
+    caption: 'Sweetest Clip',
+    layout: 'span-square',
+    objectPosition: '50% 25%',
+    rotateDeg: 0,
+    alt: 'Short video of Krishna smiling with pink hearts',
+  },
+  {
+    id: 'video-2',
+    type: 'video',
+    src: video2,
+    caption: 'Happy Vibes',
+    layout: 'span-square',
+    objectPosition: '50% 35%',
+    rotateDeg: 90,
+    alt: 'Short video of Krishna smiling during a drive',
+  },
+  {
+    id: 'video-3',
+    type: 'video',
+    src: video3,
+    caption: 'Peace & Smiles',
+    layout: 'span-square',
+    objectPosition: '50% 35%',
+    rotateDeg: 90,
+    alt: 'Short video of Krishna flashing a cheerful peace sign',
+  },
+  {
+    id: 'video-4',
+    type: 'video',
+    src: video4,
+    caption: 'Sunny Moments',
+    layout: 'span-square',
+    objectPosition: '50% 30%',
+    rotateDeg: -90,
+    alt: 'Short sunlit video of Krishna smiling outdoors',
+  },
+];
+
+export const ALL_MEMORIES = [...GALLERY_MEMORIES, ...GALLERY_VIDEOS];
 
 export const BIRTHDAY_LETTER = `Dear Krishna,
 

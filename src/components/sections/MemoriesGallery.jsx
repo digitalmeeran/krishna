@@ -5,126 +5,105 @@ import {
   ArrowRight,
   ChevronLeft,
   ChevronRight,
-  ImagePlus,
-  Plus,
+  Pause,
+  Play,
   Sparkles,
+  Video,
+  Volume2,
+  VolumeX,
   X,
 } from 'lucide-react';
 import {
-  EMPTY_SLOT_COUNT,
-  INITIAL_MEMORIES,
-  MAX_TOTAL_SLOTS,
+  ALL_MEMORIES,
+  GALLERY_MEMORIES,
+  GALLERY_VIDEOS,
 } from '../../data/birthdayData';
 
-const DEFAULT_CAPTIONS = [
-  'Beautiful Memories',
-  'Unforgettable Moments',
-  'Always Special',
-  'Sweetest Vibes',
-];
+function RotatedLightboxVideo({ src, alt, rotateDeg }) {
+  const videoRef = useRef(null);
+  const [isPlaying, setIsPlaying] = useState(true);
+  const [isMuted, setIsMuted] = useState(false);
 
-function createInitialSlots() {
-  const preloaded = INITIAL_MEMORIES.map((item) => ({
-    ...item,
-    isUploaded: false,
-  }));
-  const empty = Array.from({ length: EMPTY_SLOT_COUNT }, (_, idx) => ({
-    id: `empty-${idx + 1}`,
-    src: null,
-    caption: DEFAULT_CAPTIONS[idx % DEFAULT_CAPTIONS.length],
-    layout: 'span-square',
-    objectPosition: '50% 25%',
-    alt: 'Empty memory slot',
-    isUploaded: false,
-  }));
-  return [...preloaded, ...empty];
+  const togglePlay = () => {
+    const el = videoRef.current;
+    if (!el) return;
+    if (el.paused) {
+      el.play().then(() => setIsPlaying(true)).catch(() => {});
+    } else {
+      el.pause();
+      setIsPlaying(false);
+    }
+  };
+
+  const toggleMute = () => {
+    const el = videoRef.current;
+    if (!el) return;
+    el.muted = !el.muted;
+    setIsMuted(el.muted);
+  };
+
+  return (
+    <div className="lightbox-rotated-wrap">
+      <div
+        className={`lightbox-rotated-stage ${rotateDeg === -90 ? 'is-neg90' : ''}`}
+        onClick={togglePlay}
+      >
+        <video
+          ref={videoRef}
+          src={src}
+          autoPlay
+          loop
+          playsInline
+          aria-label={alt}
+          onPlay={() => setIsPlaying(true)}
+          onPause={() => setIsPlaying(false)}
+        />
+      </div>
+      <div className="lightbox-video-bar">
+        <button
+          type="button"
+          className="lightbox-icon-btn"
+          onClick={togglePlay}
+          aria-label={isPlaying ? 'Pause video' : 'Play video'}
+        >
+          {isPlaying ? <Pause size={17} /> : <Play size={17} style={{ marginLeft: 2 }} />}
+        </button>
+        <button
+          type="button"
+          className="lightbox-icon-btn"
+          onClick={toggleMute}
+          aria-label={isMuted ? 'Unmute video' : 'Mute video'}
+        >
+          {isMuted ? <VolumeX size={17} /> : <Volume2 size={17} />}
+        </button>
+      </div>
+    </div>
+  );
 }
 
 export default function MemoriesGallery({ onNext }) {
-  const [slots, setSlots] = useState(createInitialSlots);
-  const [activePhotoId, setActivePhotoId] = useState(null);
-  const fileInputRef = useRef(null);
-  const pendingSlotIdRef = useRef(null);
+  const [activeId, setActiveId] = useState(null);
 
-  const filledPhotos = slots.filter((slot) => Boolean(slot.src));
-  const activeIndex = filledPhotos.findIndex((p) => p.id === activePhotoId);
-  const activePhoto = activeIndex >= 0 ? filledPhotos[activeIndex] : null;
+  const activeIndex = ALL_MEMORIES.findIndex((item) => item.id === activeId);
+  const activeItem = activeIndex >= 0 ? ALL_MEMORIES[activeIndex] : null;
 
   useEffect(() => {
-    if (!activePhoto) return undefined;
+    if (!activeItem) return undefined;
     const handleKey = (event) => {
       if (event.key === 'Escape') {
-        setActivePhotoId(null);
+        setActiveId(null);
       } else if (event.key === 'ArrowRight') {
-        const nextIdx = (activeIndex + 1) % filledPhotos.length;
-        setActivePhotoId(filledPhotos[nextIdx].id);
+        const nextIdx = (activeIndex + 1) % ALL_MEMORIES.length;
+        setActiveId(ALL_MEMORIES[nextIdx].id);
       } else if (event.key === 'ArrowLeft') {
-        const prevIdx = (activeIndex - 1 + filledPhotos.length) % filledPhotos.length;
-        setActivePhotoId(filledPhotos[prevIdx].id);
+        const prevIdx =
+          (activeIndex - 1 + ALL_MEMORIES.length) % ALL_MEMORIES.length;
+        setActiveId(ALL_MEMORIES[prevIdx].id);
       }
     };
     window.addEventListener('keydown', handleKey);
     return () => window.removeEventListener('keydown', handleKey);
-  }, [activePhoto, activeIndex, filledPhotos]);
-
-  const triggerUploadForSlot = (slotId) => {
-    pendingSlotIdRef.current = slotId;
-    fileInputRef.current?.click();
-  };
-
-  const handleFileChange = (event) => {
-    const file = event.target.files?.[0];
-    const targetId = pendingSlotIdRef.current;
-    event.target.value = '';
-    if (!file || !targetId) return;
-
-    const reader = new FileReader();
-    reader.onload = () => {
-      const resultUrl = typeof reader.result === 'string' ? reader.result : '';
-      if (!resultUrl) return;
-      setSlots((prev) =>
-        prev.map((slot) =>
-          slot.id === targetId
-            ? {
-                ...slot,
-                src: resultUrl,
-                alt: file.name.replace(/\.[^.]+$/, '') || 'Uploaded birthday memory',
-                isUploaded: true,
-              }
-            : slot
-        )
-      );
-    };
-    reader.readAsDataURL(file);
-  };
-
-  const handleClearUploadedSlot = (event, slotId) => {
-    event.stopPropagation();
-    setSlots((prev) =>
-      prev.map((slot) =>
-        slot.id === slotId ? { ...slot, src: null, isUploaded: false } : slot
-      )
-    );
-    if (activePhotoId === slotId) {
-      setActivePhotoId(null);
-    }
-  };
-
-  const handleAddMoreSlot = () => {
-    if (slots.length >= MAX_TOTAL_SLOTS) return;
-    setSlots((prev) => [
-      ...prev,
-      {
-        id: `empty-${Date.now()}`,
-        src: null,
-        caption: 'Beautiful Memories',
-        layout: 'span-square',
-        objectPosition: '50% 25%',
-        alt: 'Empty memory slot',
-        isUploaded: false,
-      },
-    ]);
-  };
+  }, [activeItem, activeIndex]);
 
   return (
     <>
@@ -141,105 +120,94 @@ export default function MemoriesGallery({ onNext }) {
             Our Beautiful Memories 📸
           </h2>
           <p className="section-subtitle">
-            Tap any photo for a closer look, or add more memories into the open frames.
+            Tap any photo or video for a closer look through your favourite moments.
           </p>
         </div>
 
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept="image/*"
-          hidden
-          aria-label="Upload memory photo"
-          onChange={handleFileChange}
-        />
-
         <div className="collage-grid">
-          {slots.map((slot, index) =>
-            slot.src ? (
-              <motion.article
-                key={slot.id}
-                className={`photo-card ${slot.layout}`}
-                onClick={() => setActivePhotoId(slot.id)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    setActivePhotoId(slot.id);
-                  }
-                }}
-                tabIndex={0}
-                role="button"
-                aria-label={`View photo: ${slot.caption}`}
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: Math.min(index * 0.04, 0.35) }}
-                whileHover={{ y: -4 }}
-              >
-                <img
-                  src={slot.src}
-                  alt={slot.alt}
-                  loading="lazy"
-                  style={{ objectPosition: slot.objectPosition || '50% 25%' }}
-                />
+          {GALLERY_MEMORIES.map((photo, index) => (
+            <motion.article
+              key={photo.id}
+              className={`photo-card ${photo.layout}`}
+              onClick={() => setActiveId(photo.id)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  setActiveId(photo.id);
+                }
+              }}
+              tabIndex={0}
+              role="button"
+              aria-label={`View photo: ${photo.caption}`}
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: Math.min(index * 0.04, 0.35) }}
+              whileHover={{ y: -4 }}
+            >
+              <img
+                src={photo.src}
+                alt={photo.alt}
+                loading="lazy"
+                style={{ objectPosition: photo.objectPosition || '50% 20%' }}
+              />
 
-                {slot.isUploaded && (
-                  <button
-                    type="button"
-                    className="photo-remove-btn"
-                    onClick={(e) => handleClearUploadedSlot(e, slot.id)}
-                    aria-label="Remove uploaded photo"
-                    title="Remove photo"
-                  >
-                    <X size={14} />
-                  </button>
-                )}
+              <div className="photo-caption-bar">
+                <span className="photo-caption-text">{photo.caption}</span>
+                <Sparkles size={14} />
+              </div>
+            </motion.article>
+          ))}
 
-                <div className="photo-caption-bar">
-                  <span className="photo-caption-text">{slot.caption}</span>
-                  <Sparkles size={14} />
-                </div>
-              </motion.article>
-            ) : (
-              <motion.button
-                key={slot.id}
-                type="button"
-                className="empty-slot-card"
-                onClick={() => triggerUploadForSlot(slot.id)}
-                initial={{ opacity: 0, y: 14 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: Math.min(index * 0.03, 0.35) }}
-                aria-label="Add a new memory photo"
-              >
-                <div className="empty-slot-icon">
-                  <ImagePlus size={20} />
-                </div>
-                <span style={{ fontWeight: 700, fontSize: '0.86rem' }}>
-                  Add Memory
-                </span>
-                <span style={{ fontSize: '0.75rem', opacity: 0.85 }}>
-                  Click to upload
-                </span>
-              </motion.button>
-            )
-          )}
+          {GALLERY_VIDEOS.map((video, index) => (
+            <motion.article
+              key={video.id}
+              className={`photo-card video-card ${video.layout} ${
+                video.rotateDeg === 90
+                  ? 'video-rotated-90'
+                  : video.rotateDeg === -90
+                    ? 'video-rotated-neg90'
+                    : ''
+              }`}
+              onClick={() => setActiveId(video.id)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  setActiveId(video.id);
+                }
+              }}
+              tabIndex={0}
+              role="button"
+              aria-label={`Play video: ${video.caption}`}
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: Math.min((GALLERY_MEMORIES.length + index) * 0.04, 0.45) }}
+              whileHover={{ y: -4 }}
+            >
+              <video
+                src={`${video.src}#t=0.1`}
+                muted
+                playsInline
+                preload="metadata"
+                aria-label={video.alt}
+                style={{ objectPosition: video.objectPosition || '50% 30%' }}
+              />
+
+              <div className="video-play-badge" aria-hidden="true">
+                <Play size={18} fill="currentColor" style={{ marginLeft: 2 }} />
+              </div>
+
+              <div className="photo-caption-bar">
+                <span className="photo-caption-text">{video.caption}</span>
+                <Video size={14} />
+              </div>
+            </motion.article>
+          ))}
         </div>
 
         <div className="gallery-footer">
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
-            <span className="gallery-count-pill">
-              {filledPhotos.length} / {slots.length} memories filled
-            </span>
-            {slots.length < MAX_TOTAL_SLOTS && (
-              <button
-                type="button"
-                className="btn-soft"
-                onClick={handleAddMoreSlot}
-              >
-                <Plus size={15} />
-                <span>Add Frame</span>
-              </button>
-            )}
-          </div>
+          <span className="gallery-count-pill">
+            {GALLERY_MEMORIES.length} photos · {GALLERY_VIDEOS.length} videos
+          </span>
 
           <motion.button
             type="button"
@@ -257,22 +225,22 @@ export default function MemoriesGallery({ onNext }) {
       {typeof document !== 'undefined' &&
         createPortal(
           <AnimatePresence>
-            {activePhoto && (
+            {activeItem && (
               <motion.div
                 className="lightbox-backdrop"
                 role="dialog"
                 aria-modal="true"
-                aria-label={activePhoto.caption}
+                aria-label={activeItem.caption}
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                onClick={() => setActivePhotoId(null)}
+                onClick={() => setActiveId(null)}
               >
                 <button
                   type="button"
                   className="lightbox-icon-btn lightbox-close"
-                  onClick={() => setActivePhotoId(null)}
-                  aria-label="Close photo preview"
+                  onClick={() => setActiveId(null)}
+                  aria-label="Close memory preview"
                 >
                   <X size={20} />
                 </button>
@@ -285,7 +253,27 @@ export default function MemoriesGallery({ onNext }) {
                   onClick={(e) => e.stopPropagation()}
                 >
                   <div className="lightbox-img-frame">
-                    <img src={activePhoto.src} alt={activePhoto.alt} />
+                    {activeItem.type === 'video' ? (
+                      activeItem.rotateDeg === 90 || activeItem.rotateDeg === -90 ? (
+                        <RotatedLightboxVideo
+                          key={activeItem.id}
+                          src={activeItem.src}
+                          alt={activeItem.alt}
+                          rotateDeg={activeItem.rotateDeg}
+                        />
+                      ) : (
+                        <video
+                          key={activeItem.id}
+                          src={activeItem.src}
+                          controls
+                          autoPlay
+                          playsInline
+                          aria-label={activeItem.alt}
+                        />
+                      )
+                    ) : (
+                      <img src={activeItem.src} alt={activeItem.alt} />
+                    )}
                   </div>
 
                   <div className="lightbox-controls">
@@ -294,20 +282,21 @@ export default function MemoriesGallery({ onNext }) {
                       className="lightbox-icon-btn"
                       onClick={() => {
                         const prevIdx =
-                          (activeIndex - 1 + filledPhotos.length) % filledPhotos.length;
-                        setActivePhotoId(filledPhotos[prevIdx].id);
+                          (activeIndex - 1 + ALL_MEMORIES.length) %
+                          ALL_MEMORIES.length;
+                        setActiveId(ALL_MEMORIES[prevIdx].id);
                       }}
-                      aria-label="Previous photo"
+                      aria-label="Previous memory"
                     >
                       <ChevronLeft size={20} />
                     </button>
 
                     <div style={{ textAlign: 'center', minWidth: 160 }}>
                       <div className="font-hand" style={{ fontSize: '1.5rem', lineHeight: 1.1 }}>
-                        {activePhoto.caption}
+                        {activeItem.caption}
                       </div>
                       <div style={{ fontSize: '0.8rem', opacity: 0.78 }}>
-                        {activeIndex + 1} of {filledPhotos.length}
+                        {activeIndex + 1} of {ALL_MEMORIES.length}
                       </div>
                     </div>
 
@@ -315,10 +304,10 @@ export default function MemoriesGallery({ onNext }) {
                       type="button"
                       className="lightbox-icon-btn"
                       onClick={() => {
-                        const nextIdx = (activeIndex + 1) % filledPhotos.length;
-                        setActivePhotoId(filledPhotos[nextIdx].id);
+                        const nextIdx = (activeIndex + 1) % ALL_MEMORIES.length;
+                        setActiveId(ALL_MEMORIES[nextIdx].id);
                       }}
-                      aria-label="Next photo"
+                      aria-label="Next memory"
                     >
                       <ChevronRight size={20} />
                     </button>
